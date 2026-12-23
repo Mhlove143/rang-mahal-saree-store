@@ -40,3 +40,9 @@ export async function fsGet(collection: string, id: string) {
   const d = await r.json();
   return Object.fromEntries(Object.entries(d.fields || {}).map(([k, v]) => [k, fromFs(v)]));
 }
+export async function fsListActiveProducts(token: string) {
+  const r = await fetch(`${fsBase}:runQuery`, { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` }, body: JSON.stringify({ structuredQuery: { from: [{ collectionId: 'products' }], where: { fieldFilter: { field: { fieldPath: 'active' }, op: 'EQUAL', value: { booleanValue: true } } }, limit: 100 } }) });
+  if (!r.ok) return [];
+  const rows = await r.json();
+  return rows.filter((x: any) => x.document).map((x: any) => ({ id: x.document.name.split('/').pop(), ...Object.fromEntries(Object.entries(x.document.fields || {}).map(([k, v]) => [k, fromFs(v)])) }));
+}
