@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { verifyUser, fsGet, fsCreate } from '@/lib/firestore-rest';
+import { verifyUser, fsGet, fsCreate, fsListActiveProducts } from '@/lib/firestore-rest';
 export const runtime = 'nodejs';
 type Line = { productId: string; quantity: number };
 export async function POST(req: NextRequest) {
@@ -12,10 +12,10 @@ export async function POST(req: NextRequest) {
     if (!Array.isArray(body.items) || body.items.length < 1 || body.items.length > 30) return NextResponse.json({ error: 'Your cart is empty or invalid.' }, { status: 400 });
     const c = body.customer;
     if (!c?.name?.trim() || !c.phone?.trim() || !c.address?.trim() || !c.city?.trim()) return NextResponse.json({ error: 'Please complete your delivery details.' }, { status: 400 });
-    const lines = []; let total = 0;
+    const lines = []; let total = 0; const catalog: any[] = await fsListActiveProducts(token); const slugMap: Record<string,string> = { p1:'royal-maroon-banarasi', p2:'emerald-zari-silk', p3:'royal-purple-kanjivaram', p4:'classic-rose-tissue', n0:'royal-maroon-banarasi', n1:'emerald-zari-silk', n2:'royal-purple-kanjivaram', n3:'classic-rose-tissue' };
     for (const line of body.items) {
       if (!line.productId || !Number.isInteger(line.quantity) || line.quantity < 1 || line.quantity > 20) return NextResponse.json({ error: 'Invalid cart item.' }, { status: 400 });
-      const p: any = await fsGet('products', line.productId);
+      const p: any = catalog.find((x:any)=>x.id===line.productId || x.slug===line.productId || x.slug===slugMap[line.productId]) || await fsGet('products', line.productId);
       if (!p || p.active !== true) return NextResponse.json({ error: 'A product is no longer available.' }, { status: 409 });
       if (typeof p.price !== 'number' || (typeof p.stock === 'number' && p.stock < line.quantity)) return NextResponse.json({ error: `Insufficient stock for ${p.name}.` }, { status: 409 });
       total += p.price * line.quantity;
