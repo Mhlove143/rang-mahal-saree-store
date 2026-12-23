@@ -1,0 +1,8 @@
+{
+  "name": "rang-mahal-saree-store",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {"dev":"next dev","build":"next build","start":"next start","lint":"eslint .","typecheck":"tsc --noEmit","set-admin":"node scripts/set-admin.mjs"},
+  "dependencies": {"@firebase/app":"latest","firebase":"latest","firebase-admin":"latest","lucide-react":"latest","next":"latest","react":"latest","react-dom":"latest"},
+  "devDependencies": {"@types/node":"latest","@types/react":"latest","@types/react-dom":"latest","eslint":"latest","eslint-config-next":"latest","typescript":"latest"}
+}
